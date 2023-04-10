@@ -13,27 +13,21 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const User_1 = __importDefault(require("../models/User"));
+const UserValidator_1 = require("../utils/Validators/UserValidator");
+const RequestResponseMappings_1 = __importDefault(require("../Shared/utils/Mappings/RequestResponseMappings"));
 exports.default = {
     getUser: (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-        res.send({
-            "users": yield User_1.default.find()
-        });
+        return RequestResponseMappings_1.default.sendSuccessMessage(res, yield User_1.default.find());
     }),
     createUser: (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-        let { username, email } = req.body;
-        if (username && email) {
-            let user = yield User_1.default.create({ email: email, username: username });
-            console.log(user);
-            yield user.save();
-            res.send({
-                "user": user,
-                "message": "User created successfully"
-            });
+        let userValidationError = UserValidator_1.UserSchema.validate(req.body).error;
+        if (userValidationError) {
+            return RequestResponseMappings_1.default
+                .sendErrorMessage(res, userValidationError === null || userValidationError === void 0 ? void 0 : userValidationError.details);
         }
-        else {
-            res.send({
-                "message": "Validation failed!"
-            });
-        }
+        let user = yield User_1.default.create({ email: req.body.email, username: req.body.username });
+        yield user.save();
+        return RequestResponseMappings_1.default
+            .sendSuccessMessage(res, user, "User Created Successfully");
     })
 };
