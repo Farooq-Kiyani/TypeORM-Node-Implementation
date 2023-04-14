@@ -8,8 +8,12 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 const typeorm_1 = require("typeorm");
+const Books_1 = __importDefault(require("./Books"));
 let User = class User extends typeorm_1.BaseEntity {
 };
 __decorate([
@@ -24,6 +28,10 @@ __decorate([
     (0, typeorm_1.Column)(),
     __metadata("design:type", String)
 ], User.prototype, "password", void 0);
+__decorate([
+    (0, typeorm_1.OneToMany)(() => Books_1.default, (books) => books.user),
+    __metadata("design:type", Array)
+], User.prototype, "books", void 0);
 User = __decorate([
     (0, typeorm_1.Entity)('usersTable')
 ], User);
